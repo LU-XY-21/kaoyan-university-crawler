@@ -495,6 +495,7 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .example-label { font-size: 12.5px; color: var(--muted); }
 .example-chip {
+  font-family: inherit;
   font-size: 12.5px;
   color: #1e40af;
   background: #eff6ff;
@@ -502,6 +503,7 @@ tbody tr:last-child td { border-bottom: none; }
   border-radius: 14px;
   padding: 3px 11px;
   text-decoration: none;
+  cursor: pointer;
   transition: all .18s;
 }
 .example-chip:hover { background: #dbeafe; }
@@ -526,6 +528,8 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .badge-ai { background: #ede9fe; color: #6d28d9; }
 .badge-local { background: #f1f5f9; color: #64748b; }
+.badge-svc { background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; }
+.badge-pty { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
 .ai-answer {
   white-space: pre-wrap;

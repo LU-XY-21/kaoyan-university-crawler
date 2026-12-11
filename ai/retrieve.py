@@ -151,11 +151,36 @@ def retrieve(intent, limit=12):
             'major': major.major_name,
             'major_code': major.major_code,
             'college': major.college,
+            'direction': major.research_direction,
             'plan_count': major.plan_count,
             'subjects': subjects,
         })
 
-    return records, total
+    return _merge_directions(records), total
+
+
+def _merge_directions(records):
+    """把同一专业的多个研究方向合并成一行。
+
+    研招网一个专业下按研究方向拆成多行，招生人数是该专业合计，所以列表里
+    会出现看着一模一样的几行。合并后表格更干净，也给大模型省 token。
+    """
+    merged = {}
+    order = []
+    for r in records:
+        key = (r['school'], r['major_code'], r['major'],
+               r['college'], r['plan_count'])
+        if key in merged:
+            d = (r.get('direction') or '').strip()
+            if d and d not in merged[key]['directions']:
+                merged[key]['directions'].append(d)
+        else:
+            item = dict(r)
+            d = (r.get('direction') or '').strip()
+            item['directions'] = [d] if d else []
+            merged[key] = item
+            order.append(key)
+    return [merged[k] for k in order]
 
 
 def national_line(category='工学', zone='A', year=None):

@@ -14,14 +14,16 @@
                 placeholder="比如：我考 380 分，想留在四川读软件工程，有哪些能冲的学校">{{ question }}</textarea>
       <button class="btn btn-ask" type="submit">提问</button>
     </div>
-  </form>
 
-  <div class="example-row">
-    <span class="example-label">试试这样问：</span>
-    {% for ex in examples %}
-    <a class="example-chip" href="{{ url_for('ai_page', q=ex) }}">{{ ex }}</a>
-    {% endfor %}
-  </div>
+    <!-- 示例问题放在表单内，点一下直接提交出答案，不必再点一次"提问" -->
+    <div class="example-row">
+      <span class="example-label">试试这样问：</span>
+      {% for ex in examples %}
+      <button class="example-chip" type="submit"
+              name="chip" value="{{ ex }}">{{ ex }}</button>
+      {% endfor %}
+    </div>
+  </form>
 
   <div class="ask-meta">
     {% if ai_enabled %}
@@ -42,6 +44,11 @@
     <span class="badge badge-ai">AI 生成</span>
     {% else %}
     <span class="badge badge-local">本地检索</span>
+    {% endif %}
+    {% if result.via == 'ai-service' %}
+    <span class="badge badge-svc" title="由独立的 FastAPI 微服务生成">微服务</span>
+    {% elif result.via == 'in-process' %}
+    <span class="badge badge-pty" title="AI 微服务不可用，已退回主进程计算">本进程降级</span>
     {% endif %}
   </div>
 
@@ -66,7 +73,7 @@
 
 {% if result.records %}
 <div class="card">
-  <h2 class="card-title">检索到的原始记录（{{ result.total }} 条命中，展示 {{ result.records|length }} 条）</h2>
+  <h2 class="card-title">检索到的原始记录（{{ result.total }} 条命中，按专业合并后展示 {{ result.records|length }} 条）</h2>
   <div class="table-wrap">
     <table>
       <thead>
@@ -75,6 +82,7 @@
           <th style="width:80px;">层次</th>
           <th style="width:80px;">省份</th>
           <th>专业</th>
+          <th>研究方向</th>
           <th style="width:150px;">学院</th>
           <th style="width:90px;" class="text-center">招生</th>
         </tr>
@@ -89,6 +97,7 @@
           </td>
           <td>{{ r.province or '—' }}</td>
           <td>{{ r.major }} <span class="major-code">{{ r.major_code }}</span></td>
+          <td style="color:#6b7280;">{{ r.directions|join('、') if r.directions else '—' }}</td>
           <td style="color:#6b7280;">{{ r.college or '—' }}</td>
           <td class="text-center">{{ r.plan_count or '—' }}</td>
         </tr>
@@ -98,6 +107,7 @@
   </div>
   <div class="chart-note">
     上表是喂给大模型的全部依据，AI 只能基于这些记录作答，不会凭空编造院校。
+    研招网同一专业下会按研究方向拆成多行，招生人数是该专业的合计计划数。
   </div>
 </div>
 {% endif %}

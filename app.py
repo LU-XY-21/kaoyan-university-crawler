@@ -1,11 +1,14 @@
 # app.py - Flask 主程序入口
 
 import json
+import requests as http
+
 from flask import (Flask, abort, flash, render_template, redirect,
                    request, session, url_for)
 from sqlalchemy import text
 
-from config import (DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME, AI_ENABLED)
+from config import (DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME,
+                    AI_ENABLED, AI_SERVICE_URL)
 from models import db, University, Major, ScoreLine, Favorite
 from utils.charts import CHART_REGISTRY, build_chart
 from ai import ratelimit
@@ -282,6 +285,22 @@ AI_EXAMPLES = [
 ]
 
 
+def ask_ai_service(question, timeout=70):
+    """优先走独立的 AI 微服务（FastAPI，8000 端口）。
+
+    服务没起来或超时，返回 None，由调用方在本进程里就地算一遍。
+    这样"AI 服务挂了"不会变成"整个页面打不开"。
+    """
+    try:
+        resp = http.post(AI_SERVICE_URL + '/ask',
+                         json={'question': question}, timeout=timeout)
+        if resp.status_code != 200:
+            return None
+        return resp.json()
+    except (http.RequestException, ValueError):
+        return None
+
+
 @app.route('/ai')
 def ai_page():
     question = request.args.get('q', '').strip()
@@ -293,7 +312,9 @@ def ai_page():
 
 @app.route('/ai/ask', methods=['POST'])
 def ai_ask():
-    question = (request.form.get('question') or '').strip()
+    # chip 是示例问题按钮（点了直接提交），question 是输入框，chip 优先
+    question = (request.form.get('chip')
+                or request.form.get('question') or '').strip()
     if not question:
         flash('先写个问题再问吧。', 'warn')
         return redirect(url_for('ai_page'))
@@ -312,8 +333,13 @@ def ai_ask():
                                    usage=ratelimit.snapshot(user),
                                    active_nav='ai')
 
-    result = answer_question(question)
-    if result['error']:
+    result = ask_ai_service(question)
+    if result is None:
+        # AI 服务不可用，退回本进程直接算（功能和结果一致，只是没走微服务）
+        result = answer_question(question)
+        result['via'] = 'in-process'
+
+    if result.get('error'):
         flash('AI 生成暂时不可用（%s），下面显示的是数据库检索结果。'
               % result['error'][:60], 'warn')
 

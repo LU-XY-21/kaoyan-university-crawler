@@ -1,0 +1,86 @@
+# docker-compose.yml - 三个服务：数据库、Web 主站、AI 服务
+#
+# 启动：docker compose up -d
+# 访问：http://127.0.0.1:5000
+#
+# 为什么拆成三个容器：
+#   数据库数据要能在容器重装后保留（用 volume）；
+#   AI 服务跑得慢、可能挂，单独一个容器不影响页面；
+#   Web 主站只负责页面和渲染，出问题好定位。
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: kaoyan-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-004215}
+      MYSQL_DATABASE: ${DB_NAME:-kaoyan_db}
+      TZ: Asia/Shanghai
+    volumes:
+      - db_data:/var/lib/mysql
+      # 首次启动自动导入数据（放 .sql 到 data/init/ 即可）
+      - ./data/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3307:3306"   # 本机已有 MySQL 时避开 3306 冲突
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1",
+             "-p${DB_PASSWORD:-004215}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  ai-service:
+    build: .
+    container_name: kaoyan-ai
+    restart: unless-stopped
+    command: python -m services.ai_service
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-004215}
+      DB_NAME: ${DB_NAME:-kaoyan_db}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build: .
+    container_name: kaoyan-web
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-004215}
+      DB_NAME: ${DB_NAME:-kaoyan_db}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+      # 容器内用服务名访问 AI 服务，不走 127.0.0.1
+      AI_SERVICE_URL: http://ai-service:8000
+    depends_on:
+      db:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+    ports:
+      - "5000:5000"
+
+volumes:
+  db_data:

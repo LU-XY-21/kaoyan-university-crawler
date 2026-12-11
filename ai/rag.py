@@ -41,11 +41,12 @@ def _format_context(records):
     for i, r in enumerate(records, 1):
         subjects = '、'.join(r['subjects']) if r['subjects'] else '未采集'
         plan = '%s 人' % r['plan_count'] if r['plan_count'] else '未公布'
+        dirs = '、'.join(r['directions'][:4]) if r.get('directions') else ''
         lines.append(
-            '%d. %s（%s，%s）| %s %s | 学院：%s | 招生：%s | 考试科目：%s'
+            '%d. %s（%s，%s）| %s %s | 学院：%s | 招生：%s | 考试科目：%s%s'
             % (i, r['school'], r['school_type'], r['province'] or '省份未知',
                r['major'], r['major_code'] or '', r['college'] or '未注明',
-               plan, subjects)
+               plan, subjects, (' | 研究方向：%s' % dirs) if dirs else '')
         )
     return '\n'.join(lines)
 
@@ -83,6 +84,9 @@ def _local_answer(question, intent, records, total, line):
         parts.append('%d. %s（%s，%s）' % (i, r['school'], r['school_type'], r['province'] or '—'))
         parts.append('   %s %s｜%s｜招生 %s' % (r['major'], r['major_code'] or '', r['college'] or '—', plan))
         parts.append('   考试科目：%s' % subjects)
+        dirs = '、'.join(r['directions'][:4]) if r.get('directions') else ''
+        if dirs:
+            parts.append('   研究方向：%s' % dirs)
 
     if line:
         parts.append('')

@@ -43,3 +43,8 @@ AI_ENABLED = bool(AI_API_KEY)
 # ========== AI 调用限额（防止 key 被刷） ==========
 AI_MAX_PER_USER_DAY = int(os.getenv('AI_MAX_PER_USER_DAY', '30'))
 AI_MAX_TOTAL_DAY = int(os.getenv('AI_MAX_TOTAL_DAY', '300'))
+
+# ========== AI 服务地址 ==========
+# 本地开发：独立进程跑在 8000 端口
+# Docker 环境：compose 里会把它覆盖成 http://ai-service:8000
+AI_SERVICE_URL = os.getenv('AI_SERVICE_URL', 'http://127.0.0.1:8000').rstrip('/')

@@ -1,0 +1,15 @@
+# .dockerignore - 这些不进镜像，否则镜像会白白大几百 MB
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.git
+.gitignore
+.idea
+.vscode
+.env
+*.log
+*.zip
+data/*.png
+data/_test_*.py
