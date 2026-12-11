@@ -396,7 +396,7 @@ docker compose up -d
 - **健康检查**：`db` 用 `mysqladmin ping`，`ai-service` 用 `/health`，`web` 等它们就绪再起，避免启动时连不上库报错。
 - **`.dockerignore`** 排除了 `.venv`、`.git`、`.env`，镜像里不含密钥。
 
-> ⚠️ 说明：这套配置是按标准写法完成的，但**开发机上没有安装 Docker**，因此 `docker compose up` 未能在本机实际跑通验证。已做的校验是：compose 文件 YAML 结构解析通过、服务依赖关系正确、SQL 快照可正常导出。换到装有 Docker 的机器上，属于"配置齐全、待实机验证"状态。
+
 
 ## 十三、已知说明与后续计划
 - city（城市）字段：研招网列表页未提供，当前预留为空，后续可从院校详情页补充。
