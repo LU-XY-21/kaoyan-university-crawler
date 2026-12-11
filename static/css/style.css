@@ -459,6 +459,102 @@ tbody tr:last-child td { border-bottom: none; }
   .fav-card { flex-direction: column; align-items: flex-start; }
 }
 
+/* ===== AI 问答页 ===== */
+.ask-box { display: flex; gap: 12px; align-items: stretch; }
+.ask-box textarea {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.7;
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+}
+.ask-box textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, .1);
+}
+.btn-ask {
+  height: auto;
+  flex: 0 0 auto;
+  width: 96px;
+  padding: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.example-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.example-label { font-size: 12.5px; color: var(--muted); }
+.example-chip {
+  font-size: 12.5px;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  padding: 3px 11px;
+  text-decoration: none;
+  transition: all .18s;
+}
+.example-chip:hover { background: #dbeafe; }
+
+.ask-meta { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9ca3af;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.dot-on { background: #16a34a; }
+
+.answer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.badge-ai { background: #ede9fe; color: #6d28d9; }
+.badge-local { background: #f1f5f9; color: #64748b; }
+
+.ai-answer {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #1f2937;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.intent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.intent-tag {
+  font-size: 12.5px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 2px 10px;
+}
+
 /* ===== 页脚 ===== */
 footer {
   border-top: 1px solid var(--line);

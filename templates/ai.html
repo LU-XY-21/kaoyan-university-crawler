@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}AI 智能问答 · 考研院校信息分析系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>AI 智能问答</h1>
+  <p>用一句大白话描述你的情况，系统先在库里检索，再交给大模型组织答案</p>
+</div>
+
+<div class="card">
+  <form method="post" action="{{ url_for('ai_ask') }}">
+    <div class="ask-box">
+      <textarea name="question" rows="3" maxlength="300"
+                placeholder="比如：我考 380 分，想留在四川读软件工程，有哪些能冲的学校">{{ question }}</textarea>
+      <button class="btn btn-ask" type="submit">提问</button>
+    </div>
+  </form>
+
+  <div class="example-row">
+    <span class="example-label">试试这样问：</span>
+    {% for ex in examples %}
+    <a class="example-chip" href="{{ url_for('ai_page', q=ex) }}">{{ ex }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="ask-meta">
+    {% if ai_enabled %}
+      <span class="dot dot-on"></span>大模型已接入（DeepSeek）
+      · 今日全站已用 {{ usage.total_used }}/{{ usage.total_limit }} 次
+      · 你的额度 {{ usage.user_used }}/{{ usage.user_limit }}
+    {% else %}
+      <span class="dot"></span>未接入大模型，当前为本地检索模式
+    {% endif %}
+  </div>
+</div>
+
+{% if result %}
+<div class="card">
+  <div class="answer-head">
+    <h2 class="card-title" style="margin:0;">回答</h2>
+    {% if result.mode == 'ai' %}
+    <span class="badge badge-ai">AI 生成</span>
+    {% else %}
+    <span class="badge badge-local">本地检索</span>
+    {% endif %}
+  </div>
+
+  <div class="ai-answer">{{ result.answer }}</div>
+
+  {% if result.intent and (result.intent.majors or result.intent.provinces or result.intent.school_type or result.intent.score) %}
+  <div class="intent-row">
+    <span class="example-label">识别到的条件：</span>
+    {% if result.intent.majors %}<span class="intent-tag">专业 {{ result.intent.majors|join('、') }}</span>{% endif %}
+    {% if result.intent.provinces %}<span class="intent-tag">省份 {{ result.intent.provinces|join('、') }}</span>{% endif %}
+    {% if result.intent.school_type %}<span class="intent-tag">层次 {{ result.intent.school_type }}</span>{% endif %}
+    {% if result.intent.score %}<span class="intent-tag">分数 {{ result.intent.score }}</span>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if result.usage and result.usage.total_tokens %}
+  <div class="ask-meta" style="margin-top:10px;">
+    本次消耗 {{ result.usage.total_tokens }} tokens（输入 {{ result.usage.prompt_tokens }}，输出 {{ result.usage.completion_tokens }}）
+  </div>
+  {% endif %}
+</div>
+
+{% if result.records %}
+<div class="card">
+  <h2 class="card-title">检索到的原始记录（{{ result.total }} 条命中，展示 {{ result.records|length }} 条）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>院校</th>
+          <th style="width:80px;">层次</th>
+          <th style="width:80px;">省份</th>
+          <th>专业</th>
+          <th style="width:150px;">学院</th>
+          <th style="width:90px;" class="text-center">招生</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in result.records %}
+        <tr>
+          <td>{{ r.school }}</td>
+          <td>
+            {% set cls = {'985':'badge-985','211':'badge-211','双一流':'badge-syl'}.get(r.school_type, 'badge-pt') %}
+            <span class="badge {{ cls }}">{{ r.school_type }}</span>
+          </td>
+          <td>{{ r.province or '—' }}</td>
+          <td>{{ r.major }} <span class="major-code">{{ r.major_code }}</span></td>
+          <td style="color:#6b7280;">{{ r.college or '—' }}</td>
+          <td class="text-center">{{ r.plan_count or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="chart-note">
+    上表是喂给大模型的全部依据，AI 只能基于这些记录作答，不会凭空编造院校。
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
+<div class="notice">
+  回答由 AI 根据本系统采集的研招网数据生成，可能存在误差；报考前请以各校研究生院
+  当年公布的招生目录与专业目录为准。
+</div>
+{% endblock %}

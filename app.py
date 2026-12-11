@@ -5,9 +5,11 @@ from flask import (Flask, abort, flash, render_template, redirect,
                    request, session, url_for)
 from sqlalchemy import text
 
-from config import DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME
+from config import (DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME, AI_ENABLED)
 from models import db, University, Major, ScoreLine, Favorite
 from utils.charts import CHART_REGISTRY, build_chart
+from ai import ratelimit
+from ai.rag import answer_question
 
 # 创建 Flask 应用
 app = Flask(__name__)
@@ -269,6 +271,56 @@ def favorites():
 
     return render_template('favorites.html', favorites=rows,
                            major_counts=counts, active_nav='favorites')
+
+
+# ========== 路由：AI 智能问答 ==========
+AI_EXAMPLES = [
+    '我考 380 分，想留在四川读软件工程，有哪些能冲的学校',
+    '北京 985 的计算机专业，招生人数最多的是哪几个',
+    '上海 211 有没有人工智能方向，考什么科目',
+    '工学 2026 年国家线是多少',
+]
+
+
+@app.route('/ai')
+def ai_page():
+    question = request.args.get('q', '').strip()
+    return render_template('ai.html', question=question, result=None,
+                           ai_enabled=AI_ENABLED, examples=AI_EXAMPLES,
+                           usage=ratelimit.snapshot(current_user()),
+                           active_nav='ai')
+
+
+@app.route('/ai/ask', methods=['POST'])
+def ai_ask():
+    question = (request.form.get('question') or '').strip()
+    if not question:
+        flash('先写个问题再问吧。', 'warn')
+        return redirect(url_for('ai_page'))
+    if len(question) > 300:
+        question = question[:300]
+
+    user = current_user() or '匿名访客'
+
+    # 只有真正会调大模型时才计数；本地检索模式不消耗额度
+    if AI_ENABLED:
+        allowed, message = ratelimit.check_and_consume(user)
+        if not allowed:
+            flash(message, 'warn')
+            return render_template('ai.html', question=question, result=None,
+                                   ai_enabled=AI_ENABLED, examples=AI_EXAMPLES,
+                                   usage=ratelimit.snapshot(user),
+                                   active_nav='ai')
+
+    result = answer_question(question)
+    if result['error']:
+        flash('AI 生成暂时不可用（%s），下面显示的是数据库检索结果。'
+              % result['error'][:60], 'warn')
+
+    return render_template('ai.html', question=question, result=result,
+                           ai_enabled=AI_ENABLED, examples=AI_EXAMPLES,
+                           usage=ratelimit.snapshot(user),
+                           active_nav='ai')
 
 
 # ========== 程序入口 ==========
