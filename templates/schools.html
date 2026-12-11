@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}院校库 · 考研院校信息分析系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>院校库检索</h1>
+  <p>按省份、院校层次、自划线资格和校名组合筛选</p>
+</div>
+
+<div class="card">
+  <form class="filter-form" method="get" action="{{ url_for('schools') }}">
+    <div class="field">
+      <label for="keyword">院校名称</label>
+      <input type="text" id="keyword" name="keyword" value="{{ keyword }}" placeholder="如：四川大学">
+    </div>
+    <div class="field">
+      <label for="province">所在省份</label>
+      <select id="province" name="province">
+        <option value="">全部省份</option>
+        {% for p in provinces %}
+        <option value="{{ p }}" {{ 'selected' if p == province else '' }}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="school_type">院校层次</label>
+      <select id="school_type" name="school_type">
+        <option value="">全部层次</option>
+        {% for t in ['985', '211', '双一流', '普通'] %}
+        <option value="{{ t }}" {{ 'selected' if t == school_type else '' }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="is_34">自划线资格</label>
+      <select id="is_34" name="is_34">
+        <option value="">不限</option>
+        <option value="是" {{ 'selected' if is_34 == '是' else '' }}>34 所自划线</option>
+      </select>
+    </div>
+    <button class="btn" type="submit">筛选</button>
+    <a class="btn-ghost" href="{{ url_for('schools') }}">重置</a>
+  </form>
+</div>
+
+<div class="result-bar">
+  <div>共找到 <strong>{{ pagination.total }}</strong> 所院校</div>
+  <div>第 {{ pagination.page }} / {{ pagination.pages or 1 }} 页</div>
+</div>
+
+<div class="chart-note" style="margin:0 0 14px 2px;">
+  {{ pagination.total }} 所院校的基础信息（层次、省份、主管部门、自划线资格）均完整；
+  <strong>招生专业目录</strong>目前覆盖 {{ major_covered }} 所院校（985 及目标院校优先），
+  其余院校在详情页会给出研招网官方目录的查询入口。
+</div>
+
+{% if pagination.items %}
+<div class="card" style="padding:0;overflow:hidden;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:70px;">院校代码</th>
+          <th>院校名称</th>
+          <th style="width:90px;">层次</th>
+          <th style="width:90px;">省份</th>
+          <th style="width:110px;">主管部门</th>
+          <th style="width:90px;" class="text-center">自划线</th>
+          <th style="width:80px;" class="text-center">专业</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in pagination.items %}
+        <tr>
+          <td class="mono">{{ u.school_code }}</td>
+          <td>
+            <a href="{{ url_for('school_detail', uid=u.id) }}" style="color:#1d4ed8;text-decoration:none;white-space:nowrap;">
+              {% if u.id in fav_ids %}<span class="fav-star" title="已收藏">★</span>{% endif %}{{ u.school_name }}
+            </a>
+          </td>
+          <td>
+            {% set cls = {'985':'badge-985','211':'badge-211','双一流':'badge-syl'}.get(u.school_type, 'badge-pt') %}
+            <span class="badge {{ cls }}">{{ u.school_type }}</span>
+          </td>
+          <td>{{ u.province or '—' }}</td>
+          <td style="color:#6b7280;">{{ u.department or '—' }}</td>
+          <td class="text-center">
+            {% if u.is_34 == '是' %}<span class="badge badge-34">是</span>{% else %}—{% endif %}
+          </td>
+          <td class="text-center">{{ u.majors|length or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination">
+  {% if pagination.has_prev %}
+  <a href="{{ url_for('schools', page=pagination.prev_num, keyword=keyword, province=province, school_type=school_type, is_34=is_34) }}">上一页</a>
+  {% else %}
+  <span class="disabled">上一页</span>
+  {% endif %}
+
+  {% for p in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+    {% if p %}
+      {% if p == pagination.page %}
+      <span class="current">{{ p }}</span>
+      {% else %}
+      <a href="{{ url_for('schools', page=p, keyword=keyword, province=province, school_type=school_type, is_34=is_34) }}">{{ p }}</a>
+      {% endif %}
+    {% else %}
+    <span class="disabled">…</span>
+    {% endif %}
+  {% endfor %}
+
+  {% if pagination.has_next %}
+  <a href="{{ url_for('schools', page=pagination.next_num, keyword=keyword, province=province, school_type=school_type, is_34=is_34) }}">下一页</a>
+  {% else %}
+  <span class="disabled">下一页</span>
+  {% endif %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="big">没有匹配的院校</div>
+  <div>试试放宽筛选条件，或清空关键词后重新检索</div>
+</div>
+{% endif %}
+{% endblock %}

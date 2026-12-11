@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}历年国家线 · 考研院校信息分析系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>历年国家线查询</h1>
+  <p>2022–2026 年全国硕士研究生招生考试考生进入复试的初试成绩基本要求</p>
+</div>
+
+<div class="card">
+  <form class="filter-form" method="get" action="{{ url_for('scorelines') }}">
+    <div class="field">
+      <label for="year">年份</label>
+      <select id="year" name="year">
+        {% for y in years %}
+        <option value="{{ y }}" {{ 'selected' if y == year else '' }}>{{ y }} 年</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="category">学科门类</label>
+      <select id="category" name="category">
+        <option value="">全部门类</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if c == category else '' }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="zone">考生地区</label>
+      <select id="zone" name="zone">
+        <option value="">A / B 区</option>
+        <option value="A" {{ 'selected' if zone == 'A' else '' }}>A 区（一区 21 省市）</option>
+        <option value="B" {{ 'selected' if zone == 'B' else '' }}>B 区（二区 10 省区）</option>
+      </select>
+    </div>
+    <button class="btn" type="submit">查询</button>
+    <a class="btn-ghost" href="{{ url_for('scorelines') }}">重置</a>
+  </form>
+</div>
+
+<div class="result-bar">
+  <div>{{ year }} 年共 <strong>{{ rows|length }}</strong> 条分数线记录</div>
+  <div>数据来源：{{ source or '国家线' }}</div>
+</div>
+
+{% if rows %}
+<div class="card" style="padding:0;overflow:hidden;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>学科门类</th>
+          <th style="width:80px;" class="text-center">考生地区</th>
+          <th style="width:90px;" class="text-center">总分</th>
+          <th style="width:110px;" class="text-center">政治</th>
+          <th style="width:110px;" class="text-center">英语</th>
+          <th style="width:150px;" class="text-center">数学 / 专业课</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.category }}</td>
+          <td class="text-center">
+            <span class="badge {{ 'badge-a' if r.zone == 'A' else 'badge-b' }}">
+              {{ 'A 区' if r.zone == 'A' else 'B 区' }}
+            </span>
+          </td>
+          <td class="text-center mono" style="font-weight:600;">{{ r.total_score }}</td>
+          <td class="text-center mono">{{ r.politics or '—' }}</td>
+          <td class="text-center mono">{{ r.english or '—' }}</td>
+          <td class="text-center mono">{{ r.math_or_pro1 or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <div class="big">该条件下没有分数线记录</div>
+  <div>可切换年份或取消门类、地区筛选</div>
+</div>
+{% endif %}
+
+{% if trend %}
+<div class="card">
+  <h2 class="card-title">{{ trend_category }} · 五年总分线趋势{% if trend_zone %}（{{ 'A 区' if trend_zone == 'A' else 'B 区' }}）{% endif %}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:110px;">年份</th>
+          {% for t in trend %}
+          <th class="text-center">{{ t.year }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:#6b7280;">总分线</td>
+          {% for t in trend %}
+          <td class="text-center mono" style="font-weight:600;">{{ t.total_score }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="color:#6b7280;">政治 / 英语</td>
+          {% for t in trend %}
+          <td class="text-center mono">{{ t.politics }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="color:#6b7280;">数学 / 专业课</td>
+          {% for t in trend %}
+          <td class="text-center mono">{{ t.math_or_pro1 }}</td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="notice" style="margin-top:14px;">
+    国家线为进入复试的最低要求，34 所自划线院校及部分热门院校的实际复试线通常高于国家线。
+  </div>
+</div>
+{% endif %}
+{% endblock %}

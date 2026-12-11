@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}考研院校信息系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a class="brand" href="{{ url_for('index') }}">考研院校<span>信息分析系统</span></a>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="{{ 'active' if active_nav == 'index' else '' }}">概览</a>
+        <a href="{{ url_for('schools') }}" class="{{ 'active' if active_nav == 'schools' else '' }}">院校库</a>
+        <a href="{{ url_for('scorelines') }}" class="{{ 'active' if active_nav == 'scorelines' else '' }}">分数线</a>
+        <a href="{{ url_for('visualize') }}" class="{{ 'active' if active_nav == 'visualize' else '' }}">可视化</a>
+        <a href="{{ url_for('favorites') }}" class="{{ 'active' if active_nav == 'favorites' else '' }}">我的收藏</a>
+      </div>
+      <div class="user-box">
+        {% if current_user %}
+          <span class="user-name">👤 {{ current_user }}</span>
+          <a class="user-link" href="{{ url_for('logout') }}">退出</a>
+        {% else %}
+          <form class="login-form" method="post" action="{{ url_for('login') }}">
+            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+            <input type="text" name="user_name" placeholder="填个用户名进入" maxlength="50" required>
+            <button type="submit" class="btn-mini">进入</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      基于 Python 的考研院校信息爬取与可视化分析系统 · 数据来源：中国研究生招生信息网、教育部
+    </div>
+  </footer>
+</body>
+</html>

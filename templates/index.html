@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}数据概览 · 考研院校信息分析系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>数据概览</h1>
+  <p>采集规模、院校层次结构与历年国家线覆盖情况</p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="label">院校总数</div>
+    <div class="value">{{ stats.universities }}<span class="unit">所</span></div>
+    <div class="sub">覆盖 {{ stats.provinces }} 个省级行政区</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">招生专业记录</div>
+    <div class="value">{{ stats.majors }}<span class="unit">条</span></div>
+    <div class="sub">来自 {{ stats.major_schools }} 所重点院校</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">历年国家线</div>
+    <div class="value">{{ stats.scores }}<span class="unit">条</span></div>
+    <div class="sub">{{ stats.score_years }} 个年份 ·
+      {{ stats.score_categories }} 个门类</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">34 所自划线院校</div>
+    <div class="value">{{ stats.is34 }}<span class="unit">所</span></div>
+    <div class="sub">可自主划定复试分数线</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">院校层次分布</h2>
+  {% for item in type_dist %}
+  <div class="bar-row">
+    <div class="bar-label">{{ item.label }}</div>
+    <div class="bar-track">
+      <div class="bar-fill {{ item.cls }}" style="width: {{ item.percent }}%"></div>
+    </div>
+    <div class="bar-value">{{ item.count }} 所 · {{ item.percent }}%</div>
+  </div>
+  {% endfor %}
+  <div class="notice" style="margin-top:16px;">
+    当前专业目录聚焦 985 / 211 / 双一流重点院校的计算机与电子信息相关专业，
+    普通院校仅保留院校基础信息。
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">功能入口</h2>
+  <div class="filter-form">
+    <a class="btn" href="{{ url_for('schools') }}">进入院校库检索</a>
+    <a class="btn-ghost" href="{{ url_for('schools', school_type='985') }}">查看 985 院校</a>
+    <a class="btn-ghost" href="{{ url_for('scorelines') }}">查询历年国家线</a>
+    <a class="btn-ghost" href="{{ url_for('scorelines', category='工学', zone='A') }}">工学 A 区分数线</a>
+  </div>
+</div>
+{% endblock %}

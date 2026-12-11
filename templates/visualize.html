@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}数据可视化 · 考研院校信息分析系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>数据可视化分析</h1>
+  <p>基于 pyecharts 生成的交互式图表，鼠标悬停可查看具体数值</p>
+</div>
+
+<div class="card" style="padding:12px 16px;">
+  <div class="notice" style="margin:0;">
+    图表数据全部来自本地 MySQL 数据库（university / major / score_line 三张表），
+    echarts 渲染引擎与地图数据已下载到本地 static/js，无需联网即可显示。
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">一、院校空间分布</h2>
+  <iframe src="{{ url_for('chart', key='province_map') }}" class="chart-frame"
+          style="height:480px;border:none;width:100%;display:block;" loading="lazy"></iframe>
+  <div class="chart-note">
+    颜色越深代表该省研究生招生单位越多。北京（151 所）、江苏（56 所）、
+    陕西（57 所）、上海（48 所）为院校资源最集中的地区。
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="card">
+    <h2 class="card-title">二、院校层次结构</h2>
+    <iframe src="{{ url_for('chart', key='type_pie') }}" class="chart-frame"
+            style="height:420px;border:none;width:100%;display:block;" loading="lazy"></iframe>
+    <div class="chart-note">
+      936 所院校中，985 占 4.2%、211 占 7.7%、双一流（非 985/211）占 4.0%，
+      普通院校占 84.2%——重点院校是少数，也是报考竞争的核心区间。
+    </div>
+  </div>
+  <div class="card">
+    <h2 class="card-title">三、重点院校省份分布</h2>
+    <iframe src="{{ url_for('chart', key='key_province_bar') }}" class="chart-frame"
+            style="height:420px;border:none;width:100%;display:block;" loading="lazy"></iframe>
+    <div class="chart-note">
+      仅统计 985 / 211 / 双一流三类重点院校（共 148 所），
+      取数量最多的 12 个省市。
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">四、工学 A 区国家线五年趋势</h2>
+  <iframe src="{{ url_for('chart', key='gongxue_line') }}" class="chart-frame"
+          style="height:420px;border:none;width:100%;display:block;" loading="lazy"></iframe>
+  <div class="chart-note">
+    左轴为总分线，右轴为单科线（满分&gt;100）。2022–2024 年总分线稳定在 273 分，
+    2025 年降至 260 分（五年最低），2026 年回升至 264 分，单科线同步波动。
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="card">
+    <h2 class="card-title">五、2026 年各门类总分线对比</h2>
+    <iframe src="{{ url_for('chart', key='category_bar') }}" class="chart-frame"
+            style="height:440px;border:none;width:100%;display:block;" loading="lazy"></iframe>
+    <div class="chart-note">
+      文学（354）、艺术学（354）、教育学（347）总分线最高；
+      农学（240）、工学照顾专业（251）最低。
+    </div>
+  </div>
+  <div class="card">
+    <h2 class="card-title">六、招生记录最多的专业</h2>
+    <iframe src="{{ url_for('chart', key='major_bar') }}" class="chart-frame"
+            style="height:440px;border:none;width:100%;display:block;" loading="lazy"></iframe>
+    <div class="chart-note">
+      反映采集的专业覆盖结构，计算机科学与技术、软件工程、电子信息
+      是记录数最多的三类，与工科考生的报考方向一致。
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">图表说明</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th style="width:180px;">图表</th><th style="width:120px;">图表类型</th><th>数据来源与口径</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>全国院校分布地图</td><td>Map 地图</td><td>university 表按 province 分组计数，覆盖 31 个省级行政区</td></tr>
+        <tr><td>院校层次结构</td><td>Pie 环形图</td><td>university 表按 school_type 分组，共 936 所</td></tr>
+        <tr><td>重点院校省份分布</td><td>Bar 横向柱状</td><td>school_type 为 985/211/双一流的 148 所，取前 12 省份</td></tr>
+        <tr><td>工学国家线趋势</td><td>Line 双轴折线</td><td>score_line 表 category='工学'、zone='A'，2022–2026</td></tr>
+        <tr><td>各门类总分线对比</td><td>Bar 柱状图</td><td>score_line 表 year=2026、zone='A'，按总分降序</td></tr>
+        <tr><td>专业记录分布</td><td>Bar 横向柱状</td><td>major 表按 major_name 计数，取前 10</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

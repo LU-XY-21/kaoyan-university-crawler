@@ -1,0 +1,35 @@
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.iml
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 日志与临时文件 =====
+*.log
+*.tmp
+~$*
+
+# ===== 备份 =====
+*.zip
+*.rar
+*_backup/
+
+# ===== 敏感配置（上传前请务必确认） =====
+# config.py 里有明文数据库密码，正式上传 GitHub 前需要改成读取环境变量
+# 并把本文件从提交记录里移除。当前先保留，避免你一上传就泄露密码。
+# config.py

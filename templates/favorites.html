@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}我的收藏 · 考研院校信息分析系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>我的收藏</h1>
+  <p>把目标院校先存下来，备考期间随时回来对照专业目录与分数线</p>
+</div>
+
+{% if not current_user %}
+<div class="empty">
+  <div class="big">还没有进入系统</div>
+  <div>收藏是按用户名分别保存的，先在右上角填写用户名进入，再回到院校库收藏院校。</div>
+  <div style="margin-top:14px;">
+    <a class="btn-ghost" href="{{ url_for('schools') }}">去院校库看看 →</a>
+  </div>
+</div>
+
+{% elif not favorites %}
+<div class="empty">
+  <div class="big">还没有收藏任何院校</div>
+  <div>在院校库里点进任意一所学校，点右上角的「☆ 收藏该院校」就会出现在这里。</div>
+  <div style="margin-top:14px;">
+    <a class="btn-ghost" href="{{ url_for('schools') }}">去院校库挑选 →</a>
+  </div>
+</div>
+
+{% else %}
+<div class="result-bar">
+  <div><strong>{{ favorites|length }}</strong> 所已收藏院校 · 当前用户 {{ current_user }}</div>
+  <a class="btn-ghost" href="{{ url_for('schools') }}">继续添加</a>
+</div>
+
+{% for f in favorites %}
+{% set u = f.university %}
+<div class="fav-card">
+  <div class="fav-main">
+    <div class="fav-title">
+      <a href="{{ url_for('school_detail', uid=u.id) }}">{{ u.school_name }}</a>
+      {% set cls = {'985':'badge-985','211':'badge-211','双一流':'badge-syl'}.get(u.school_type, 'badge-pt') %}
+      <span class="badge {{ cls }}">{{ u.school_type }}</span>
+      {% if u.is_34 == '是' %}<span class="badge badge-34">34 所自划线</span>{% endif %}
+    </div>
+    <div class="fav-meta">
+      院校代码 {{ u.school_code }} · {{ u.province or '—' }} · {{ u.department or '—' }}
+      · 专业目录 {{ major_counts.get(u.id, 0) }} 条
+      · 收藏于 {{ f.create_time.strftime('%Y-%m-%d %H:%M') }}
+    </div>
+  </div>
+  <div class="fav-actions">
+    <a class="btn-ghost" href="{{ url_for('school_detail', uid=u.id) }}">查看详情</a>
+    <form method="post" action="{{ url_for('favorite_toggle', uid=u.id) }}">
+      <input type="hidden" name="next" value="{{ url_for('favorites') }}">
+      <button type="submit" class="fav-btn fav-remove">取消收藏</button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{# templates/chart_frame.html - 单个图表的独立页面，供 iframe 嵌入 #}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图表</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    .chart-box { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="chart-box">
+    {{ chart_html|safe }}
+  </div>
+</body>
+</html>
